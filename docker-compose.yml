@@ -1,0 +1,51 @@
+name: deteksi_diabetes
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: deteksi_nginx
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./public:/var/www/html/public:ro
+      - build-assets:/var/www/html/vite-build:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+    networks:
+      - internal
+      - omahbasa_laravel   # shared with existing nginx so it can proxy to us
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: deteksi_app
+    env_file: .env
+    volumes:
+      - ./storage:/var/www/html/storage
+      - build-assets:/var/www/html/public/build
+    depends_on:
+      - ml-service
+    restart: unless-stopped
+    networks:
+      - internal
+
+  ml-service:
+    build:
+      context: .
+      dockerfile: docker/ml/Dockerfile
+    container_name: deteksi_ml
+    volumes:
+      - ./storage/app/rf_diabetes_model.pkl:/app/model/rf_diabetes_model.pkl:ro
+    restart: unless-stopped
+    networks:
+      - internal
+
+volumes:
+  build-assets:
+
+networks:
+  internal:
+    name: deteksi_laravel
+  omahbasa_laravel:
+    external: true

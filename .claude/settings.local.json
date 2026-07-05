@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(apt list *)",
+      "Bash(python3 -c \"import sklearn; print\\(sklearn.__version__\\)\")",
+      "Bash(python3 *)",
+      "Bash(docker compose *)",
+      "Bash(nslookup diacheck.my.id 8.8.8.8)",
+      "Bash(nslookup diacheck.my.id 1.1.1.1)",
+      "Bash(nslookup www.omahbasa.my.id 8.8.8.8)",
+      "Bash(docker run *)",
+      "Bash(nslookup www.diacheck.my.id 8.8.8.8)",
+      "Bash(docker exec *)"
+    ]
+  }
+}
